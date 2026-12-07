@@ -1,0 +1,27 @@
+name: QEMU Termux
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Compilar no Termux
+        run: |
+          mkdir out && chmod 777 out
+          docker run --rm -v "$PWD/out":/out termux/termux-docker:aarch64 bash -c '
+            set -ex
+            pkg update -y
+            pkg install -y clang make ninja python git pkg-config glib pixman libslirp zlib libpng libjpeg-turbo xz-utils curl
+            cd $HOME
+            curl -fLO https://download.qemu.org/qemu-11.2.0-rc3.tar.xz
+            tar xf qemu-11.2.0-rc3.tar.xz
+            cd qemu-11.2.0-rc3
+            mkdir build && cd build
+            ../configure --prefix=$PREFIX --target-list=x86_64-softmmu --disable-docs --enable-slirp --disable-werror
+            make -j$(nproc)
+            make install DESTDIR=$HOME/dest
+            tar -C $HOME/dest$PREFIX -czf /out/qemu11-termux.tar.gz .
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qemu11-termux
+          path: out/qemu11-termux.tar.gz
