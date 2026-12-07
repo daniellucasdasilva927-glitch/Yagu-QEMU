@@ -1,0 +1,11 @@
+name: Teste
+on: workflow_dispatch
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar QEMU
+        run: |
+          curl -fLO https://download.qemu.org/qemu-11.2.0-rc3.tar.xz
+          ls -lh qemu-11.2.0-rc3.tar.xz
+          tar -tf qemu-11.2.0-rc3.tar.xz | head -5
